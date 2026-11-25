@@ -51,7 +51,7 @@ def main():
         with open(run, "r", encoding="utf-8") as f:
             run_data = json.load(f)
 
-            if (run_data["game_mode"] == "standard"):
+            if run_data["game_mode"] == "standard" and len(run_data["players"]) == 1:
                 total_runs += 1
 
                 # Collect character information
