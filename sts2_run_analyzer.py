@@ -3,7 +3,27 @@ import json
 import getpass
 from pathlib import Path
 
-debug_flag = True
+debug_mode = True
+
+class STS2Run:
+    def __init__(self, directory):
+        self.character = ""
+        self.ascension = 0
+        self.game_mode = ""
+        self.multiplayer = False
+        self.win = False
+
+        self.load_run(Path(directory))
+
+    def load_run(self, path):
+        with open(path, "r", encoding="utf-8") as f:
+            run_data = json.load(f)
+            self.character = run_data["players"][0]["character"][10:].capitalize()
+            self.ascension = run_data["ascension"]
+            self.game_mode = run_data["game_mode"]
+            self.multiplayer = False if len(run_data["players"]) == 1 else True
+            self.win = run_data["win"]
+
 
 class CharacterStats:
     def __init__(self, name):
@@ -11,9 +31,22 @@ class CharacterStats:
         self.runs = 0
         self.wins = 0
 
+
 def debug_print(str=""):
-    if debug_flag:
+    if debug_mode:
         print(str)
+
+
+def load_runs(directory):
+    path = Path(directory)
+    run_files = [f for f in path.glob("*.run") if f.is_file()]
+
+    # Import all the runs from the history directory
+    runs = list()
+    for file in run_files:
+        runs.append(STS2Run(file))
+
+    return runs
 
 
 def main():
@@ -30,8 +63,13 @@ def main():
     debug_print(f"Backup directory: {backup_dir}")
 
     # Collect list of run files
-    active_dir = Path(default_dir)
-    runs = [f for f in active_dir.glob("*.run") if f.is_file()]
+    all_runs = load_runs(default_dir)
+
+    # Break down the runs into types
+    single_player_runs = [run for run in all_runs if run.game_mode == "standard" and not run.multiplayer]
+    multiplayer_runs = [run for run in all_runs if run.game_mode == "standard" and run.multiplayer]
+    blitz_runs = [run for run in all_runs if run.game_mode == "blitz" and not run.multiplayer]
+    dread_runs = [run for run in all_runs if run.game_mode == "dread" and not run.multiplayer]
 
     # Initialize data to be gathered
     character_names = ["Ironclad", "Silent", "Regent", "Necrobinder", "Defect", "Fool"]
@@ -47,25 +85,16 @@ def main():
     ascension_wins = [0] * num_ascensions
 
     # Gather data from run files
-    for run in runs:
-        with open(run, "r", encoding="utf-8") as f:
-            run_data = json.load(f)
+    total_runs = len(single_player_runs)
+    total_wins = sum(run.win for run in single_player_runs)
 
-            if run_data["game_mode"] == "standard" and len(run_data["players"]) == 1:
-                total_runs += 1
+    for character in character_names:
+        characters[character].runs = sum(1 for run in single_player_runs if run.character == character)
+        characters[character].wins = sum(1 for run in single_player_runs if run.character == character and run.win)
 
-                # Collect character information
-                character = run_data["players"][0]["character"][10:].capitalize()
-                characters[character].runs += 1
-
-                # Collect Ascension information
-                ascension = run_data["ascension"]
-                ascension_runs[ascension] += 1
-                if run_data["win"] is True:
-                    characters[character].wins += 1
-                    total_wins += 1
-                    ascension_wins[ascension] += 1
-
+    for i in range(num_ascensions):
+        ascension_runs[i] = sum(1 for run in single_player_runs if run.ascension == i)
+        ascension_wins[i] = sum(1 for run in single_player_runs if run.ascension == i and run.win)
 
     # Report data from run files
     debug_print()
@@ -85,6 +114,7 @@ def main():
     debug_print("Ascension win rates:")
     for i, (aruns, awins) in enumerate(zip(ascension_runs, ascension_wins)):
         debug_print(f"Ascension {i} wins: {awins}/{aruns} ({(awins/aruns)*100:.1f}%)")
+
 
 if __name__ == "__main__":
     main()
