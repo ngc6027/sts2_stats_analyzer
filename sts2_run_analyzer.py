@@ -1,3 +1,4 @@
+import sys
 import json
 
 import getpass
@@ -49,18 +50,27 @@ def load_runs(directory):
     return runs
 
 
-def main():
+def main() -> int:
     # Set directories containing Slay the Spire 2 run history
     username = getpass.getuser()
-    steam_id = ""
-    profile = 1
 
-    default_dir = f"C:\\Users\\{username}\\AppData\\Roaming\\SlayTheSpire2\\steam\\{steam_id}\\profile{profile}\\saves\\history"
-    backup_dir = f"C:\\Users\\{username}\\Dropbox\\Gaming\\Backups\\Slay The Spire 2\\run_history\\2026_11_24"
+    # Determine Steam ID
+    steam_id = ""
+    STS2_local_steam_path = Path(f"C:\\Users\\{username}\\AppData\\Roaming\\SlayTheSpire2\\steam")
+
+    possible_steam_ids = [id.name for id in STS2_local_steam_path.iterdir() if id.is_dir()]
+    if len(possible_steam_ids) == 1:
+        steam_id = possible_steam_ids[0]
+    else:
+        debug_print("Cannot determine Steam ID to analyze saves.")
+        return
+
+    # Formulate final run history directory
+    profile = 1
+    default_dir = STS2_local_steam_path / f"{steam_id}\\profile{profile}\\saves\\history"
 
     debug_print(f"User: {username}")
     debug_print(f"Default directory: {default_dir}")
-    debug_print(f"Backup directory: {backup_dir}")
 
     # Collect list of run files
     all_runs = load_runs(default_dir)
@@ -115,6 +125,8 @@ def main():
     for i, (aruns, awins) in enumerate(zip(ascension_runs, ascension_wins)):
         debug_print(f"Ascension {i} wins: {awins}/{aruns} ({(awins/aruns)*100:.1f}%)")
 
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
