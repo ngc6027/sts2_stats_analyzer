@@ -1,4 +1,6 @@
 import sys
+
+import string
 import json
 
 import getpass
@@ -7,23 +9,53 @@ from pathlib import Path
 debug_mode = True
 
 class STS2Run:
-    def __init__(self, directory):
+    def __init__(self, file):
+        self.file = file.name
+
         self.character = ""
         self.ascension = 0
         self.game_mode = ""
         self.multiplayer = False
         self.win = False
 
-        self.load_run(Path(directory))
+        self.acts = []
+
+        self.load_run(Path(file))
 
     def load_run(self, path):
         with open(path, "r", encoding="utf-8") as f:
+            # Load the file
             run_data = json.load(f)
+
+            # Load top-level information
             self.character = run_data["players"][0]["character"][10:].capitalize()
             self.ascension = run_data["ascension"]
             self.game_mode = run_data["game_mode"]
             self.multiplayer = False if len(run_data["players"]) == 1 else True
             self.win = run_data["win"]
+            self.abandoned = run_data["was_abandoned"]
+
+            # Load act information
+            act_names = run_data["acts"]
+            for i, act in enumerate(run_data["map_point_history"]):
+                self.acts.append(STS2Act(act_names[i], act))
+
+
+class STS2Act:
+    def __init__(self, name, act_data):
+        self.floors = []
+        self.name = name[4:].capitalize()
+
+        self.populate_act(act_data)
+
+    def populate_act(self, act_data):
+        for floor in act_data:
+            self.floors.append(STS2Floor(floor))
+
+
+class STS2Floor:
+    def __init__(self, floor_data):
+        self.type = string.capwords(floor_data["map_point_type"].replace("_", " "))
 
 
 class CharacterStats:
@@ -48,6 +80,15 @@ def load_runs(directory):
         runs.append(STS2Run(file))
 
     return runs
+
+
+def show_run_history(run):
+    debug_print(f"Run {run.file[:-4]} history:")
+    for i, act in enumerate(run.acts):
+        debug_print(f"Act {i+1} ({act.name}) floors:")
+        for floor in act.floors:
+            debug_print(f"{floor.type}")
+        debug_print()
 
 
 def main() -> int:
@@ -124,6 +165,13 @@ def main() -> int:
     debug_print("Ascension win rates:")
     for i, (aruns, awins) in enumerate(zip(ascension_runs, ascension_wins)):
         debug_print(f"Ascension {i} wins: {awins}/{aruns} ({(awins/aruns)*100:.1f}%)")
+
+    debug_print()
+    run_of_interest = next((run for run in single_player_runs if run.file == "1795567843.run"), None)
+    if not run_of_interest:
+        run_of_interest = single_player_runs[0]
+
+    show_run_history(run_of_interest)
 
     return 0
 
