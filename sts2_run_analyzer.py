@@ -43,19 +43,55 @@ class STS2Run:
 
 class STS2Act:
     def __init__(self, name, act_data):
+        self.act_data = act_data
         self.floors = []
         self.name = name[4:].capitalize()
 
-        self.populate_act(act_data)
+        self.populate_act()
 
-    def populate_act(self, act_data):
-        for floor in act_data:
+    def populate_act(self):
+        for floor in self.act_data:
             self.floors.append(STS2Floor(floor))
 
 
 class STS2Floor:
     def __init__(self, floor_data):
-        self.type = string.capwords(floor_data["map_point_type"].replace("_", " "))
+        self.floor_data = floor_data
+        self.type = string.capwords(self.floor_data["map_point_type"].replace("_", " "))
+
+        room = self.floor_data["rooms"][0]
+        if self.type == "Ancient":
+            self.type += f" ({self.identify_ancient(room)})"
+        elif self.type == "Monster":
+            self.type += f" ({self.identify_monster(room)})"
+        elif self.type == "Unknown":
+            self.type += f" ({self.identify_unknown(room)})"
+        elif self.type == "Elite":
+            self.type += f" ({self.identify_elite(room)})"
+        elif self.type == "Boss":
+            self.type += f" ({self.identify_boss(room)})"
+
+    def identify_ancient(self, room) -> str:
+        return string.capwords(room["model_id"][6:].replace("_", " "))
+
+    def identify_monster(self, room) -> str:
+        return string.capwords(room["model_id"][10:].replace("_WEAK", "").replace("_NORMAL", "").replace("_", " "))
+
+    def identify_unknown(self, room) -> str:
+        room_type = room["room_type"].capitalize()
+
+        if room_type == "Event":
+            room_type += f': {string.capwords(room["model_id"][6:].replace("_", " "))}'
+        elif room_type == "Monster":
+            room_type += f': {self.identify_monster(room)}'
+
+        return room_type
+
+    def identify_elite(self, room) -> str:
+        return string.capwords(room["model_id"][10:].replace("_ELITE", "").replace("_", " "))
+
+    def identify_boss(self, room) -> str:
+        return string.capwords(room["model_id"][10:].replace("_BOSS", "").replace("_", " "))
 
 
 class CharacterStats:
@@ -70,7 +106,7 @@ def debug_print(str=""):
         print(str)
 
 
-def load_runs(directory):
+def load_runs(directory) -> list[STS2Run]:
     path = Path(directory)
     run_files = [f for f in path.glob("*.run") if f.is_file()]
 
@@ -104,7 +140,7 @@ def main() -> int:
         steam_id = possible_steam_ids[0]
     else:
         debug_print("Cannot determine Steam ID to analyze saves.")
-        return
+        return 1
 
     # Formulate final run history directory
     profile = 1
