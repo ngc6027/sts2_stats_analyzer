@@ -8,6 +8,11 @@ from pathlib import Path
 
 debug_mode = True
 
+STS2Characters = ["Ironclad", "Silent", "Regent", "Necrobinder", "Defect", "Fool"]
+STS2Ascensions = list(range(11))
+STS2GameModes = ["Standard", "Blitz", "Dread"]
+STS2PlayerOptions = ["Single Player", "Multiplayer"]
+
 class STS2Run:
     def __init__(self, file):
         self.file = file.name
@@ -127,6 +132,38 @@ def show_run_history(run):
         debug_print()
 
 
+def data_query(runs: list[STS2Run], query: str, character: str, ascension: int | str):
+    characters = [character] if character != "All" else STS2Characters
+    ascensions = [ascension] if ascension != "All" else STS2Ascensions
+
+    response = {}
+
+    if query == "Win Rate":
+        runs_to_analyze = [run for run in runs if run.character in characters and run.ascension in ascensions]
+
+        num_runs = len(runs_to_analyze)
+        wins = sum(run.win for run in runs_to_analyze)
+        win_rate = wins / num_runs
+
+        # Form response
+        response["runs"] = num_runs
+        response["wins"] = wins
+        response["win_rate"] = win_rate
+    elif query == "Pick Rate":
+        runs_to_analyze = [run for run in runs if run.ascension in ascensions]
+
+        num_runs = len(runs_to_analyze)
+        picks = sum(1 for run in runs_to_analyze if run.character in characters)
+        pick_rate = picks / num_runs
+
+        # Form response
+        response["runs"] = num_runs
+        response["picks"] = picks
+        response["pick_rate"] = pick_rate
+
+    return response
+
+
 def main() -> int:
     # Set directories containing Slay the Spire 2 run history
     username = getpass.getuser()
@@ -158,49 +195,28 @@ def main() -> int:
     blitz_runs = [run for run in all_runs if run.game_mode == "blitz" and not run.multiplayer]
     dread_runs = [run for run in all_runs if run.game_mode == "dread" and not run.multiplayer]
 
-    # Initialize data to be gathered
-    character_names = ["Ironclad", "Silent", "Regent", "Necrobinder", "Defect", "Fool"]
-    characters: dict[str, CharacterStats] = {}
-    for name in character_names:
-        characters[name] = CharacterStats(name)
-
-    total_wins = 0
-    total_runs = 0
-
-    num_ascensions = 11
-    ascension_runs = [0] * num_ascensions
-    ascension_wins = [0] * num_ascensions
-
-    # Gather data from run files
-    total_runs = len(single_player_runs)
-    total_wins = sum(run.win for run in single_player_runs)
-
-    for character in character_names:
-        characters[character].runs = sum(1 for run in single_player_runs if run.character == character)
-        characters[character].wins = sum(1 for run in single_player_runs if run.character == character and run.win)
-
-    for i in range(num_ascensions):
-        ascension_runs[i] = sum(1 for run in single_player_runs if run.ascension == i)
-        ascension_wins[i] = sum(1 for run in single_player_runs if run.ascension == i and run.win)
-
     # Report data from run files
+    response = data_query(single_player_runs, "Win Rate", "All", "All")
     debug_print()
-    debug_print(f"Wins: {total_wins}/{total_runs} ({(total_wins/total_runs)*100:.1f}%)")
+    debug_print(f'Wins: {response["wins"]}/{response["runs"]} ({response["win_rate"]*100:.1f}%)')
 
     debug_print()
     debug_print("Character pick rates:")
-    for name, character in characters.items():
-        debug_print(f"{name} runs: {character.runs}/{total_runs} ({(character.runs/total_runs)*100:.1f}%)")
+    for character in STS2Characters:
+        response = data_query(single_player_runs, "Pick Rate", character, "All")
+        debug_print(f'{character} runs: {response["picks"]}/{response["runs"]} ({response["pick_rate"]*100:.1f}%)')
 
     debug_print()
     debug_print("Character win rates:")
-    for name, character in characters.items():
-        debug_print(f"{name} wins: {character.wins}/{character.runs} ({(character.wins/character.runs)*100:.1f}%)")
+    for character in STS2Characters:
+        response = data_query(single_player_runs, "Win Rate", character, "All")
+        debug_print(f'{character} runs: {response["wins"]}/{response["runs"]} ({response["win_rate"]*100:.1f}%)')
 
     debug_print()
     debug_print("Ascension win rates:")
-    for i, (aruns, awins) in enumerate(zip(ascension_runs, ascension_wins)):
-        debug_print(f"Ascension {i} wins: {awins}/{aruns} ({(awins/aruns)*100:.1f}%)")
+    for ascension in STS2Ascensions:
+        response = data_query(single_player_runs, "Win Rate", "All", ascension)
+        debug_print(f'Ascension {ascension} wins: {response["wins"]}/{response["runs"]} ({response["win_rate"]*100:.1f}%)')
 
     debug_print()
     run_of_interest = next((run for run in single_player_runs if run.file == "1795567843.run"), None)
