@@ -134,7 +134,7 @@ def show_run_history(run):
 
 def data_query(runs: list[STS2Run], query: str, character: str, ascension: int | str):
     characters = [character] if character != "All" else STS2Characters
-    ascensions = [ascension] if ascension != "All" else STS2Ascensions
+    ascensions = [int(ascension)] if ascension != "All" else STS2Ascensions
 
     response = {}
 

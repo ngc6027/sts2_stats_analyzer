@@ -24,47 +24,45 @@
      </rect>
     </property>
    </widget>
-   <widget class="QWidget" name="verticalLayoutWidget">
+   <widget class="QWidget" name="gridLayoutWidget">
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>20</y>
-      <width>111</width>
-      <height>41</height>
+      <y>10</y>
+      <width>191</width>
+      <height>80</height>
      </rect>
     </property>
-    <layout class="QVBoxLayout" name="characterSelectLayout">
-     <item>
-      <widget class="QLabel" name="characterSelectLabel">
-       <property name="text">
-        <string>Character</string>
-       </property>
-      </widget>
-     </item>
-     <item>
+    <layout class="QGridLayout" name="queryLayout">
+     <item row="0" column="1">
       <widget class="QComboBox" name="characterSelectComboBox"/>
      </item>
-    </layout>
-   </widget>
-   <widget class="QWidget" name="verticalLayoutWidget_2">
-    <property name="geometry">
-     <rect>
-      <x>120</x>
-      <y>20</y>
-      <width>71</width>
-      <height>41</height>
-     </rect>
-    </property>
-    <layout class="QVBoxLayout" name="ascensionSelectLayout">
-     <item>
+     <item row="1" column="0">
       <widget class="QLabel" name="ascensionSelectLabel">
        <property name="text">
         <string>Ascension</string>
        </property>
       </widget>
      </item>
-     <item>
+     <item row="0" column="0">
+      <widget class="QLabel" name="characterSelectLabel">
+       <property name="text">
+        <string>Character</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
       <widget class="QComboBox" name="ascensionSelectComboBox"/>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="queryLabel">
+       <property name="text">
+        <string>Query</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QComboBox" name="queryComboBox"/>
      </item>
     </layout>
    </widget>
