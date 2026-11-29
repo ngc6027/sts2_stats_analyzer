@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>495</width>
-    <height>250</height>
+    <width>654</width>
+    <height>454</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -21,7 +21,7 @@
    <widget class="QPlainTextEdit" name="outputConsoleTextEdit">
     <property name="geometry">
      <rect>
-      <x>220</x>
+      <x>380</x>
       <y>10</y>
       <width>256</width>
       <height>192</height>
@@ -40,6 +40,9 @@
     <layout class="QGridLayout" name="queryLayout">
      <item row="0" column="1">
       <widget class="QComboBox" name="characterSelectComboBox"/>
+     </item>
+     <item row="1" column="1">
+      <widget class="QComboBox" name="ascensionSelectComboBox"/>
      </item>
      <item row="1" column="0">
       <widget class="QLabel" name="ascensionSelectLabel">
@@ -65,9 +68,6 @@
      <item row="2" column="1">
       <widget class="QComboBox" name="queryComboBox"/>
      </item>
-     <item row="1" column="1">
-      <widget class="QComboBox" name="ascensionSelectComboBox"/>
-     </item>
      <item row="3" column="0">
       <widget class="QLabel" name="runSelectLabel">
        <property name="text">
@@ -80,13 +80,26 @@
      </item>
     </layout>
    </widget>
+   <widget class="QLabel" name="characterDisplayLabel">
+    <property name="geometry">
+     <rect>
+      <x>220</x>
+      <y>20</y>
+      <width>151</width>
+      <height>251</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string/>
+    </property>
+   </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>495</width>
+     <width>654</width>
      <height>21</height>
     </rect>
    </property>

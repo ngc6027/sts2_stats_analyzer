@@ -4,6 +4,8 @@ import getpass
 from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog
+from PySide6.QtGui import QPixmap
+from PySide6.QtCore import Qt
 
 from sts2_stats_ui import Ui_MainWindow
 import utils.sts2_data
@@ -99,6 +101,8 @@ class MainWindow(QMainWindow):
             self.ui.characterSelectComboBox.setEnabled(True)
             self.ui.ascensionSelectComboBox.setEnabled(True)
 
+        self.display_character(character)
+
         # TODO: want to parameterize this. Modes and single/multiplayer are already set up in sts2_data
         single_player_runs = [run for run in self.all_runs if run.game_mode == "standard" and not run.multiplayer]
 
@@ -124,11 +128,22 @@ class MainWindow(QMainWindow):
             history_str = utils.sts2_data.show_run_history(run)
 
             self.ui.characterSelectComboBox.setCurrentText(run.character)
+            self.display_character(run.character)
             self.ui.ascensionSelectComboBox.setCurrentText(str(run.ascension))
         else:
             history_str = f"Could not find run file {run_file}"
 
         self.ui.outputConsoleTextEdit.setPlainText(history_str)
+
+    def display_character(self, character):
+        pixmap = QPixmap(f"assets/sts2_official/characters/{character.lower()}")
+        if not pixmap.isNull():
+            scaled_pixmap = pixmap.scaled(
+                self.ui.characterDisplayLabel.size(),
+                Qt.KeepAspectRatio,
+                Qt.SmoothTransformation,
+            )
+            self.ui.characterDisplayLabel.setPixmap(scaled_pixmap)
 
 
 def debug_print(str=""):
