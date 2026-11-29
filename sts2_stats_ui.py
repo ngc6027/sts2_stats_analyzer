@@ -11,19 +11,22 @@
 from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
     QMetaObject, QObject, QPoint, QRect,
     QSize, QTime, QUrl, Qt)
-from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
-    QFont, QFontDatabase, QGradient, QIcon,
-    QImage, QKeySequence, QLinearGradient, QPainter,
-    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
+    QCursor, QFont, QFontDatabase, QGradient,
+    QIcon, QImage, QKeySequence, QLinearGradient,
+    QPainter, QPalette, QPixmap, QRadialGradient,
+    QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QLabel,
-    QMainWindow, QMenuBar, QPlainTextEdit, QSizePolicy,
-    QStatusBar, QWidget)
+    QMainWindow, QMenu, QMenuBar, QPlainTextEdit,
+    QSizePolicy, QStatusBar, QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
         MainWindow.resize(495, 250)
+        self.actionLoad_Directory = QAction(MainWindow)
+        self.actionLoad_Directory.setObjectName(u"actionLoad_Directory")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.outputConsoleTextEdit = QPlainTextEdit(self.centralwidget)
@@ -31,7 +34,7 @@ class Ui_MainWindow(object):
         self.outputConsoleTextEdit.setGeometry(QRect(220, 10, 256, 192))
         self.gridLayoutWidget = QWidget(self.centralwidget)
         self.gridLayoutWidget.setObjectName(u"gridLayoutWidget")
-        self.gridLayoutWidget.setGeometry(QRect(10, 10, 191, 80))
+        self.gridLayoutWidget.setGeometry(QRect(10, 10, 191, 121))
         self.queryLayout = QGridLayout(self.gridLayoutWidget)
         self.queryLayout.setObjectName(u"queryLayout")
         self.queryLayout.setContentsMargins(0, 0, 0, 0)
@@ -45,34 +48,49 @@ class Ui_MainWindow(object):
 
         self.queryLayout.addWidget(self.ascensionSelectLabel, 1, 0, 1, 1)
 
-        self.characterSelectLabel = QLabel(self.gridLayoutWidget)
-        self.characterSelectLabel.setObjectName(u"characterSelectLabel")
-
-        self.queryLayout.addWidget(self.characterSelectLabel, 0, 0, 1, 1)
-
-        self.ascensionSelectComboBox = QComboBox(self.gridLayoutWidget)
-        self.ascensionSelectComboBox.setObjectName(u"ascensionSelectComboBox")
-
-        self.queryLayout.addWidget(self.ascensionSelectComboBox, 1, 1, 1, 1)
-
         self.queryLabel = QLabel(self.gridLayoutWidget)
         self.queryLabel.setObjectName(u"queryLabel")
 
         self.queryLayout.addWidget(self.queryLabel, 2, 0, 1, 1)
+
+        self.characterSelectLabel = QLabel(self.gridLayoutWidget)
+        self.characterSelectLabel.setObjectName(u"characterSelectLabel")
+
+        self.queryLayout.addWidget(self.characterSelectLabel, 0, 0, 1, 1)
 
         self.queryComboBox = QComboBox(self.gridLayoutWidget)
         self.queryComboBox.setObjectName(u"queryComboBox")
 
         self.queryLayout.addWidget(self.queryComboBox, 2, 1, 1, 1)
 
+        self.ascensionSelectComboBox = QComboBox(self.gridLayoutWidget)
+        self.ascensionSelectComboBox.setObjectName(u"ascensionSelectComboBox")
+
+        self.queryLayout.addWidget(self.ascensionSelectComboBox, 1, 1, 1, 1)
+
+        self.runSelectLabel = QLabel(self.gridLayoutWidget)
+        self.runSelectLabel.setObjectName(u"runSelectLabel")
+
+        self.queryLayout.addWidget(self.runSelectLabel, 3, 0, 1, 1)
+
+        self.runSelectComboBox = QComboBox(self.gridLayoutWidget)
+        self.runSelectComboBox.setObjectName(u"runSelectComboBox")
+
+        self.queryLayout.addWidget(self.runSelectComboBox, 3, 1, 1, 1)
+
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
         self.menubar.setGeometry(QRect(0, 0, 495, 21))
+        self.menuFile = QMenu(self.menubar)
+        self.menuFile.setObjectName(u"menuFile")
         MainWindow.setMenuBar(self.menubar)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
         MainWindow.setStatusBar(self.statusbar)
+
+        self.menubar.addAction(self.menuFile.menuAction())
+        self.menuFile.addAction(self.actionLoad_Directory)
 
         self.retranslateUi(MainWindow)
 
@@ -81,8 +99,11 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Slay the Spire 2 Stats Analyzer", None))
+        self.actionLoad_Directory.setText(QCoreApplication.translate("MainWindow", u"Load Directory", None))
         self.ascensionSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Ascension", None))
-        self.characterSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Character", None))
         self.queryLabel.setText(QCoreApplication.translate("MainWindow", u"Query", None))
+        self.characterSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Character", None))
+        self.runSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Run", None))
+        self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
     # retranslateUi
 

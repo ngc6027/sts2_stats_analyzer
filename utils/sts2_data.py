@@ -123,13 +123,16 @@ def load_runs(directory) -> list[STS2Run]:
     return runs
 
 
-def show_run_history(run):
-    debug_print(f"Run {run.file[:-4]} history:")
+def show_run_history(run) -> str:
+    history = f"Run {run.file[:-4]} history:\n\n"
+
     for i, act in enumerate(run.acts):
-        debug_print(f"Act {i+1} ({act.name}) floors:")
+        history += f"Act {i+1} ({act.name}) floors:\n"
         for floor in act.floors:
-            debug_print(f"{floor.type}")
-        debug_print()
+            history += f"{floor.type}\n"
+        history += "\n"
+
+    return history
 
 
 def data_query(runs: list[STS2Run], query: str, character: str, ascension: int | str):
@@ -223,7 +226,8 @@ def main() -> int:
     if not run_of_interest:
         run_of_interest = single_player_runs[0]
 
-    show_run_history(run_of_interest)
+    run_history = show_run_history(run_of_interest)
+    debug_print(run_history)
 
     return 0
 
