@@ -18,13 +18,16 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QLabel,
     QMainWindow, QMenu, QMenuBar, QPlainTextEdit,
-    QSizePolicy, QStatusBar, QWidget)
+    QSizePolicy, QWidget)
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
         MainWindow.resize(495, 250)
+        icon = QIcon()
+        icon.addFile(u"assets/sts2_official/backgrounds/main_icon.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        MainWindow.setWindowIcon(icon)
         self.actionLoad_Directory = QAction(MainWindow)
         self.actionLoad_Directory.setObjectName(u"actionLoad_Directory")
         self.centralwidget = QWidget(MainWindow)
@@ -85,9 +88,6 @@ class Ui_MainWindow(object):
         self.menuFile = QMenu(self.menubar)
         self.menuFile.setObjectName(u"menuFile")
         MainWindow.setMenuBar(self.menubar)
-        self.statusbar = QStatusBar(MainWindow)
-        self.statusbar.setObjectName(u"statusbar")
-        MainWindow.setStatusBar(self.statusbar)
 
         self.menubar.addAction(self.menuFile.menuAction())
         self.menuFile.addAction(self.actionLoad_Directory)

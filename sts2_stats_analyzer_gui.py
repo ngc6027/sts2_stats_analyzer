@@ -1,4 +1,5 @@
 import sys
+import ctypes
 import getpass
 from pathlib import Path
 
@@ -136,8 +137,13 @@ def debug_print(str=""):
 
 
 def main() -> int:
+    # Create unique appid to tell Windows to change taskbar icon
+    if sys.platform == "win32":
+        appid = "ngc6027d.SlayTheSpire2StatsAnalyzer"
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(appid)
+
     # Launch GUI
-    app = QApplication()
+    app = QApplication(sys.argv)
     window = MainWindow()
     window.show()
     return app.exec()

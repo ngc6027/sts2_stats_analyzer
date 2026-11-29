@@ -13,6 +13,10 @@
   <property name="windowTitle">
    <string>Slay the Spire 2 Stats Analyzer</string>
   </property>
+  <property name="windowIcon">
+   <iconset>
+    <normaloff>assets/sts2_official/backgrounds/main_icon.png</normaloff>assets/sts2_official/backgrounds/main_icon.png</iconset>
+  </property>
   <widget class="QWidget" name="centralwidget">
    <widget class="QPlainTextEdit" name="outputConsoleTextEdit">
     <property name="geometry">
@@ -94,7 +98,6 @@
    </widget>
    <addaction name="menuFile"/>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
   <action name="actionLoad_Directory">
    <property name="text">
     <string>Load Directory</string>
