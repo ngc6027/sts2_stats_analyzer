@@ -117,10 +117,20 @@ class STS2Floor:
 class STS2Card:
     def __init__(self, card, character):
         self.name = string.capwords(card["id"][5:].replace(f"_{character.upper()}", "").replace("_", " "))
-        # self.upgrade_level = card["current_upgrade_level"] if "current_upgrade_level" in card else 0
         self.upgrade_level = card.get("current_upgrade_level", 0)
         self.floor_added = card["floor_added_to_deck"]
         self.enchantment = card["enchantment"]["id"][12:] if "enchantment" in card else ""
+
+    # Allows comparison of one STS2Card to another
+    def __eq__(self, other):
+        if not isinstance(other, STS2Card):
+            return NotImplemented
+        else:
+            return (self.name, self.upgrade_level, self.enchantment) == (other.name, other.upgrade_level, other.enchantment)
+
+    # Necessary to define to allow class to be used as dictionary key when __eq__() is defined
+    def __hash__(self):
+        return hash((self.name, self.upgrade_level, self.enchantment))
 
 
 class STS2Relic:
@@ -154,7 +164,14 @@ def load_runs(directory) -> list[STS2Run]:
 
 
 def show_run_history(run: STS2Run) -> str:
-    history = f"Run {run.file[:-4]} history:\n\n"
+    history = f"Run {run.file[:-4]}: "
+    if run.win:
+        history += "Won"
+    elif run.abandoned:
+        history += "Abandoned"
+    else:
+        history += "Lost"
+    history += "\n\n"
 
     # Compile floor information
     for i, act in enumerate(run.acts):
@@ -163,17 +180,25 @@ def show_run_history(run: STS2Run) -> str:
             history += f"{floor.type}\n"
         history += "\n"
 
+    # Remove duplicates from the deck and keep track of how many of each card there was
+    card_counts: dict[STS2Card, int] = {}
+
+    for card in run.deck:
+        if card in card_counts:
+            card_counts[card] += 1
+        else:
+            card_counts[card] = 1
+
     # Compile deck information
     history += f"Deck ({len(run.deck)} cards):\n"
-    for card in run.deck:
-        history += f"{card.name}"
+    for card, count in card_counts.items():
+        history += f"{count}x {card.name}"
 
-        if card.upgrade_level == 0:
-            history += "\n"
-        elif card.upgrade_level == 1:
-            history += "+\n"
-        else:
-            history += f" (level {card.upgrade_level})\n"
+        if card.upgrade_level == 1:
+            history += "+"
+        elif card.upgrade_level > 1:
+            history += f" (level {card.upgrade_level})"
+        history += "\n"
     history += "\n"
 
     # Compile relic information
