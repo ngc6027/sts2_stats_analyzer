@@ -10,7 +10,7 @@ debug_mode = True
 
 STS2Characters = ["Ironclad", "Silent", "Regent", "Necrobinder", "Defect", "Fool"]
 STS2Ascensions = list(range(11))
-STS2GameModes = ["Standard", "Blitz", "Dread"]
+STS2GameModes = ["Standard", "Daily", "Blitz", "Dread"]
 STS2PlayerOptions = ["Single Player", "Multiplayer"]
 
 class STS2Run:
@@ -22,8 +22,11 @@ class STS2Run:
         self.game_mode = ""
         self.multiplayer = False
         self.win = False
+        self.abandoned = False
 
         self.acts = []
+        self.deck = []
+        self.relics = []
 
         self.load_run(Path(file))
 
@@ -33,12 +36,24 @@ class STS2Run:
             run_data = json.load(f)
 
             # Load top-level information
-            self.character = run_data["players"][0]["character"][10:].capitalize()
+            player = run_data["players"][0]
+
+            self.character = player["character"][10:].capitalize()
             self.ascension = run_data["ascension"]
             self.game_mode = run_data["game_mode"]
             self.multiplayer = False if len(run_data["players"]) == 1 else True
             self.win = run_data["win"]
             self.abandoned = run_data["was_abandoned"]
+
+            # Load deck information
+            cards = player["deck"]
+            for card in cards:
+                self.deck.append(STS2Card(card, self.character))
+
+            # Load relic information
+            relics = player["relics"]
+            for relic in relics:
+                self.relics.append(STS2Relic(relic))
 
             # Load act information
             act_names = run_data["acts"]
@@ -99,6 +114,21 @@ class STS2Floor:
         return string.capwords(room["model_id"][10:].replace("_BOSS", "").replace("_", " "))
 
 
+class STS2Card:
+    def __init__(self, card, character):
+        self.name = string.capwords(card["id"][5:].replace(f"_{character.upper()}", "").replace("_", " "))
+        # self.upgrade_level = card["current_upgrade_level"] if "current_upgrade_level" in card else 0
+        self.upgrade_level = card.get("current_upgrade_level", 0)
+        self.floor_added = card["floor_added_to_deck"]
+        self.enchantment = card["enchantment"]["id"][12:] if "enchantment" in card else ""
+
+
+class STS2Relic:
+    def __init__(self, relic):
+        self.name = string.capwords(relic["id"][6:].replace("_", " "))
+        self.floor_added = relic["floor_added_to_deck"]
+
+
 class CharacterStats:
     def __init__(self, name):
         self.name = name
@@ -123,14 +153,34 @@ def load_runs(directory) -> list[STS2Run]:
     return runs
 
 
-def show_run_history(run) -> str:
+def show_run_history(run: STS2Run) -> str:
     history = f"Run {run.file[:-4]} history:\n\n"
 
+    # Compile floor information
     for i, act in enumerate(run.acts):
         history += f"Act {i+1} ({act.name}) floors:\n"
         for floor in act.floors:
             history += f"{floor.type}\n"
         history += "\n"
+
+    # Compile deck information
+    history += f"Deck ({len(run.deck)} cards):\n"
+    for card in run.deck:
+        history += f"{card.name}"
+
+        if card.upgrade_level == 0:
+            history += "\n"
+        elif card.upgrade_level == 1:
+            history += "+\n"
+        else:
+            history += f" (level {card.upgrade_level})\n"
+    history += "\n"
+
+    # Compile relic information
+    history += f"Relics: ({len(run.relics)}):\n"
+    for relic in run.relics:
+        history += f"{relic.name}\n"
+    history += "\n"
 
     return history
 
