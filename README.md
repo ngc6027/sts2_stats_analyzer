@@ -2,7 +2,10 @@
 
 ## Running the GUI
 - Install requirements.txt dependencies
+- Obtain official game art by running the [Spire Codex Art Exporter mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3776092288) and saving the assets on your computer
+    - By default, the art assets directory is set to `assets\sts2_official\export.lnk`. You can either link `export.lnk` to where you saved the assets or you can select File->Set Art Assets Directory after starting the GUI.
 - Run the main program from the command line, e.g. `py .\sts2_stats_analyzer_gui.py`
+- Select File->Set Art Assets Directory and select the folder you used with the art exporter mod
 
 ## Editing and Building the GUI
 - UI file can be opened and edited with Qt Designer

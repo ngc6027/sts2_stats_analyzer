@@ -163,6 +163,18 @@ def load_runs(directory) -> list[STS2Run]:
     return runs
 
 
+def deduplicate_deck(deck: list[STS2Card]) -> dict[STS2Card, int]:
+    card_counts: dict[STS2Card, int] = {}
+    
+    for card in deck:
+        if card in card_counts:
+            card_counts[card] += 1
+        else:
+            card_counts[card] = 1
+
+    return card_counts
+
+
 def show_run_history(run: STS2Run) -> str:
     history = f"Run {run.file[:-4]}: "
     if run.win:
@@ -181,13 +193,7 @@ def show_run_history(run: STS2Run) -> str:
         history += "\n"
 
     # Remove duplicates from the deck and keep track of how many of each card there was
-    card_counts: dict[STS2Card, int] = {}
-
-    for card in run.deck:
-        if card in card_counts:
-            card_counts[card] += 1
-        else:
-            card_counts[card] = 1
+    card_counts = deduplicate_deck(run.deck)
 
     # Compile deck information
     history += f"Deck ({len(run.deck)} cards):\n"

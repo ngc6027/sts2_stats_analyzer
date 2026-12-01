@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>654</width>
-    <height>454</height>
+    <width>824</width>
+    <height>609</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -15,7 +15,7 @@
   </property>
   <property name="windowIcon">
    <iconset>
-    <normaloff>assets/sts2_official/backgrounds/main_icon.png</normaloff>assets/sts2_official/backgrounds/main_icon.png</iconset>
+    <normaloff>assets/sts2_official/derived/main_icon.png</normaloff>assets/sts2_official/derived/main_icon.png</iconset>
   </property>
   <widget class="QWidget" name="centralwidget">
    <widget class="QPlainTextEdit" name="outputConsoleTextEdit">
@@ -37,7 +37,7 @@
       <height>121</height>
      </rect>
     </property>
-    <layout class="QGridLayout" name="queryLayout">
+    <layout class="QGridLayout" name="queryLayout" columnstretch="0,1">
      <item row="0" column="1">
       <widget class="QComboBox" name="characterSelectComboBox"/>
      </item>
@@ -93,13 +93,84 @@
      <string/>
     </property>
    </widget>
+   <widget class="QWidget" name="runHistoryWidget" native="true">
+    <property name="geometry">
+     <rect>
+      <x>390</x>
+      <y>220</y>
+      <width>411</width>
+      <height>351</height>
+     </rect>
+    </property>
+    <widget class="QWidget" name="gridLayoutWidget_2">
+     <property name="geometry">
+      <rect>
+       <x>20</x>
+       <y>10</y>
+       <width>201</width>
+       <height>80</height>
+      </rect>
+     </property>
+     <layout class="QGridLayout" name="runHistoryLayout" columnstretch="0,1">
+      <item row="0" column="0">
+       <widget class="QLabel" name="deckLabel">
+        <property name="text">
+         <string>Deck</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="relicsLabel">
+        <property name="text">
+         <string>Relics</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="deckComboBox"/>
+      </item>
+      <item row="1" column="1">
+       <widget class="QComboBox" name="relicsComboBox"/>
+      </item>
+     </layout>
+    </widget>
+    <widget class="QLabel" name="relicDisplayLabel">
+     <property name="enabled">
+      <bool>true</bool>
+     </property>
+     <property name="geometry">
+      <rect>
+       <x>270</x>
+       <y>170</y>
+       <width>100</width>
+       <height>100</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+    </widget>
+    <widget class="QLabel" name="cardDisplayLabel">
+     <property name="geometry">
+      <rect>
+       <x>20</x>
+       <y>110</y>
+       <width>201</width>
+       <height>221</height>
+      </rect>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+    </widget>
+   </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>654</width>
+     <width>824</width>
      <height>21</height>
     </rect>
    </property>
@@ -107,13 +178,19 @@
     <property name="title">
      <string>File</string>
     </property>
-    <addaction name="actionLoad_Directory"/>
+    <addaction name="actionLoadRunDirectory"/>
+    <addaction name="actionSetArtAssetsDirectory"/>
    </widget>
    <addaction name="menuFile"/>
   </widget>
-  <action name="actionLoad_Directory">
+  <action name="actionLoadRunDirectory">
    <property name="text">
-    <string>Load Directory</string>
+    <string>Load Run Directory</string>
+   </property>
+  </action>
+  <action name="actionSetArtAssetsDirectory">
+   <property name="text">
+    <string>Set Art Assets Directory</string>
    </property>
   </action>
  </widget>
