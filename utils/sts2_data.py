@@ -228,11 +228,18 @@ def data_query(runs: list[STS2Run], query: str, character: str, ascension: int |
         response["wins"] = wins
         response["win_rate"] = win_rate
     elif query == "Pick Rate":
-        runs_to_analyze = [run for run in runs if run.ascension in ascensions]
+        # If character isn't "All", we're looking for the pick rate of a character
+        if character != "All":
+            runs_to_analyze = [run for run in runs if run.ascension in ascensions]
 
-        num_runs = len(runs_to_analyze)
-        picks = sum(1 for run in runs_to_analyze if run.character in characters)
-        pick_rate = picks / num_runs
+            num_runs = len(runs_to_analyze)
+            picks = sum(1 for run in runs_to_analyze if run.character in characters)
+            pick_rate = picks / num_runs
+        # If character is "All", we're looking for the pick rate of an ascension
+        else:
+            num_runs = len(runs)
+            picks = sum(1 for run in runs if run.ascension in ascensions)
+            pick_rate = picks / num_runs
 
         # Form response
         response["runs"] = num_runs
