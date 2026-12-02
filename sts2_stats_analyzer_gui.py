@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QLabel
 from PySide6.QtGui import QPixmap
-from PySide6.QtCore import Qt, QFileInfo
+from PySide6.QtCore import Qt, QFileInfo, QSignalBlocker
 
 from sts2_stats_ui import Ui_MainWindow
 import utils.sts2_data
@@ -118,8 +118,10 @@ class MainWindow(QMainWindow):
 
         # Collect list of run files
         self.all_runs = utils.sts2_data.load_runs(directory)
-        self.ui.runSelectComboBox.clear()
-        self.ui.runSelectComboBox.addItems([run.file for run in self.all_runs])
+        with QSignalBlocker(self.ui.runSelectComboBox):
+            self.ui.runSelectComboBox.clear()
+            self.ui.runSelectComboBox.addItems([run.file for run in self.all_runs])
+        self.ui.runSelectComboBox.currentIndexChanged.emit(self.ui.runSelectComboBox.currentIndex())
 
     def configure_ui_for_query(self, query):
         if query == "Run History":
@@ -130,11 +132,6 @@ class MainWindow(QMainWindow):
 
             self.ui.runHistoryWidget.show()
             self.ui.runHistoryFloorWidget.show()
-
-            # BUG: This is running twice because on_any_query_changed() is also
-            # running it, but running twice is what's causing the card graphic
-            # to load properly. Need to figure that out first, then remove this
-            self.display_run_history()
         else:
             # Show/hide UI elements for other queries
             self.ui.runSelectComboBox.setEnabled(False)
@@ -191,8 +188,10 @@ class MainWindow(QMainWindow):
             history_str = utils.sts2_data.show_run_history(run)
 
             # Populate the relic box with relic names
-            self.ui.relicsComboBox.clear()
-            self.ui.relicsComboBox.addItems([relic.name for relic in run.relics])
+            with QSignalBlocker(self.ui.relicsComboBox):
+                self.ui.relicsComboBox.clear()
+                self.ui.relicsComboBox.addItems([relic.name for relic in run.relics])
+            self.ui.relicsComboBox.currentIndexChanged.emit(self.ui.relicsComboBox.currentIndex())
 
             # Reduce the deck to the minimum amount of strings to represent it
             minimized_deck = utils.sts2_data.deduplicate_deck(run.deck)
@@ -213,8 +212,10 @@ class MainWindow(QMainWindow):
                 self.minimized_deck_map[display_str] = card
 
             # Populate the deck box with card names
-            self.ui.deckComboBox.clear()
-            self.ui.deckComboBox.addItems([name for name in self.minimized_deck_map])
+            with QSignalBlocker(self.ui.deckComboBox):
+                self.ui.deckComboBox.clear()
+                self.ui.deckComboBox.addItems([name for name in self.minimized_deck_map])
+            self.ui.deckComboBox.currentIndexChanged.emit(self.ui.deckComboBox.currentIndex())
 
             # Set the character and ascension in their respective boxes; display character art
             self.ui.characterSelectComboBox.setCurrentText(run.character)
@@ -281,7 +282,6 @@ class MainWindow(QMainWindow):
         character = run.character
         card = minimized_deck_map[card_display_name]
         card_file_name = card.name.replace(" ", "_").lower()
-
 
         # Handle special cases where the card name doesn't directly correspond to the file name
         # Add character name to card if it's a basic "strike" or "defend" card
