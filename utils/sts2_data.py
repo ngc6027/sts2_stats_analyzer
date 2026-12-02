@@ -78,18 +78,19 @@ class STS2Floor:
     def __init__(self, floor_data):
         self.floor_data = floor_data
         self.type = string.capwords(self.floor_data["map_point_type"].replace("_", " "))
+        self.subtype = ""
 
         room = self.floor_data["rooms"][0]
         if self.type == "Ancient":
-            self.type += f" ({self.identify_ancient(room)})"
+            self.subtype += f"{self.identify_ancient(room)}"
         elif self.type == "Monster":
-            self.type += f" ({self.identify_monster(room)})"
+            self.subtype += f"{self.identify_monster(room)}"
         elif self.type == "Unknown":
-            self.type += f" ({self.identify_unknown(room)})"
+            self.subtype += f"{self.identify_unknown(room)}"
         elif self.type == "Elite":
-            self.type += f" ({self.identify_elite(room)})"
+            self.subtype += f"{self.identify_elite(room)}"
         elif self.type == "Boss":
-            self.type += f" ({self.identify_boss(room)})"
+            self.subtype += f"{self.identify_boss(room)}"
 
     def identify_ancient(self, room) -> str:
         return string.capwords(room["model_id"][6:].replace("_", " "))
@@ -115,11 +116,36 @@ class STS2Floor:
 
 
 class STS2Card:
+    MAD_SCIENCE_TINKER_TIME_TYPE_MAP = {
+        1: "Attack",
+        2: "Skill",
+        3: "Power",
+    }
+
+    MAD_SCIENCE_TINKER_TIME_RIDER_MAP = {
+        1: "Sapping",
+        2: "Violence",
+        3: "Choking",
+        4: "Energized",
+        5: "Wisdom",
+        6: "Chaos",
+        7: "Expertise",
+        8: "Curious",
+        9: "Improvement",
+    }
+
     def __init__(self, card, character):
         self.name = string.capwords(card["id"][5:].replace(f"_{character.upper()}", "").replace("_", " "))
         self.upgrade_level = card.get("current_upgrade_level", 0)
         self.floor_added = card["floor_added_to_deck"]
         self.enchantment = card["enchantment"]["id"][12:] if "enchantment" in card else ""
+        self.special_properties = []
+
+        # Add additional properties related to Mad Science selection
+        if self.name == "Mad Science":
+            special_properties = card["props"]["ints"]
+            self.special_properties.append(STS2Card.MAD_SCIENCE_TINKER_TIME_TYPE_MAP[special_properties[0]["value"]])
+            self.special_properties.append(STS2Card.MAD_SCIENCE_TINKER_TIME_RIDER_MAP[special_properties[1]["value"]])
 
     # Allows comparison of one STS2Card to another
     def __eq__(self, other):
@@ -165,7 +191,7 @@ def load_runs(directory) -> list[STS2Run]:
 
 def deduplicate_deck(deck: list[STS2Card]) -> dict[STS2Card, int]:
     card_counts: dict[STS2Card, int] = {}
-    
+
     for card in deck:
         if card in card_counts:
             card_counts[card] += 1
@@ -189,7 +215,8 @@ def show_run_history(run: STS2Run) -> str:
     for i, act in enumerate(run.acts):
         history += f"Act {i+1} ({act.name}) floors:\n"
         for floor in act.floors:
-            history += f"{floor.type}\n"
+            history += f"{floor.type}"
+            history += f" ({floor.subtype})\n" if floor.subtype else "\n"
         history += "\n"
 
     # Remove duplicates from the deck and keep track of how many of each card there was

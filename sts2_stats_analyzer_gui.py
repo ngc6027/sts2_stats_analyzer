@@ -62,6 +62,25 @@ class MainWindow(QMainWindow):
         self.ui.relicsComboBox.currentIndexChanged.connect(self.on_relic_selection_change)
         self.ui.deckComboBox.currentIndexChanged.connect(self.on_deck_selection_change)
 
+        # Create lists of display boxes for floors
+        act1FloorLabels = [self.ui.floor1Label, self.ui.floor2Label, self.ui.floor3Label, self.ui.floor4Label,
+                      self.ui.floor5Label, self.ui.floor6Label, self.ui.floor7Label, self.ui.floor8Label,
+                      self.ui.floor9Label, self.ui.floor10Label, self.ui.floor11Label, self.ui.floor12Label,
+                      self.ui.floor13Label, self.ui.floor14Label, self.ui.floor15Label, self.ui.floor16Label,
+                      self.ui.floor17Label]
+        # Act 2 is usually 16 floors, but the Golden Compass makes a path that's 18 floors
+        act2FloorLabels = [self.ui.floor18Label, self.ui.floor19Label, self.ui.floor20Label, self.ui.floor21Label,
+                      self.ui.floor22Label, self.ui.floor23Label, self.ui.floor24Label, self.ui.floor25Label,
+                      self.ui.floor26Label, self.ui.floor27Label, self.ui.floor28Label, self.ui.floor29Label,
+                      self.ui.floor30Label, self.ui.floor31Label, self.ui.floor32Label, self.ui.floor33Label,
+                      self.ui.floor34Label, self.ui.floor35Label]
+        # Act 3 is usually 16 floors but increases to 17 floors on Ascension 10 runs
+        act3FloorLabels = [self.ui.floor36Label, self.ui.floor37Label, self.ui.floor38Label, self.ui.floor39Label,
+                           self.ui.floor40Label, self.ui.floor41Label, self.ui.floor42Label, self.ui.floor43Label,
+                           self.ui.floor44Label, self.ui.floor45Label, self.ui.floor46Label, self.ui.floor47Label,
+                           self.ui.floor48Label, self.ui.floor49Label, self.ui.floor50Label, self.ui.floor51Label]
+        self.actFloorLabels = [act1FloorLabels, act2FloorLabels, act3FloorLabels]
+
         # # Load runs from the default directory
         self.load_runs()
 
@@ -111,15 +130,20 @@ class MainWindow(QMainWindow):
             self.ui.ascensionSelectComboBox.setEnabled(False)
 
             self.ui.runHistoryWidget.show()
+            self.ui.runHistoryFloorWidget.show()
 
+            # BUG: This is running twice because on_any_query_changed() is also
+            # running it, but running twice is what's causing the card graphic
+            # to load properly. Need to figure that out first, then remove this
             self.display_run_history()
-            return
         else:
             # Show/hide UI elements for other queries
             self.ui.runSelectComboBox.setEnabled(False)
             self.ui.characterSelectComboBox.setEnabled(True)
             self.ui.ascensionSelectComboBox.setEnabled(True)
+
             self.ui.runHistoryWidget.hide()
+            self.ui.runHistoryFloorWidget.hide()
 
     def on_any_query_changed(self):
         character = self.ui.characterSelectComboBox.currentText()
@@ -193,13 +217,32 @@ class MainWindow(QMainWindow):
             self.ui.characterSelectComboBox.setCurrentText(run.character)
             self.display_character(run.character)
             self.ui.ascensionSelectComboBox.setCurrentText(str(run.ascension))
+
+            # Display map icons for each floor
+            for act in self.actFloorLabels:
+                for floorLabel in act:
+                    floorLabel.clear()
+
+            for i, act in enumerate(run.acts):
+                for j, floor in enumerate(act.floors):
+                    floor_type = floor.type.replace(" ", "")
+                    floorDisplayLabel = self.actFloorLabels[i][j]
+
+                    if floor_type == "Ancient":
+                        ancient_name = floor.subtype.replace(" ", "")
+                        self.display_item(f"assets/wiki.gg/run_history_icons/ancients/StS2_Icon{ancient_name}", floorDisplayLabel)
+                    elif floor_type == "Boss":
+                        boss_name = floor.subtype.replace(" ", "")
+                        self.display_item(f"assets/wiki.gg/run_history_icons/bosses/StS2_Icon_{boss_name}Boss", floorDisplayLabel)
+                    else:
+                        self.display_item(f"assets/wiki.gg/map_icons/StS2_Map-{floor_type}", floorDisplayLabel)
         else:
             history_str = f"Could not find run file {run_file}"
 
         self.ui.outputConsoleTextEdit.setPlainText(history_str)
 
-    def display_item(self, directory: str, target: QLabel, fallback_str: str = ""):
-        pixmap = QPixmap(directory)
+    def display_item(self, file: str, target: QLabel, fallback_str: str = ""):
+        pixmap = QPixmap(file)
         if not pixmap.isNull():
             scaled_pixmap = pixmap.scaled(
                 target.size(),
@@ -249,6 +292,10 @@ class MainWindow(QMainWindow):
         card_name = card_name.replace(" ", "_").lower()
         if card_name in ["strike", "defend"]:
             card_name += f"_{character.lower()}"
+
+        # BUG: There's a bug with Mad Science. Considering this card has many variations,
+        # we may need additional information to determine which version we need.
+        # Example run: 1772931236.run
 
         # Find the right card art asset depending on the upgrade value
         asset_dir = f"{self.art_assets_directory}/cards"
