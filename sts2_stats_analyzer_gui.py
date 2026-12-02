@@ -229,24 +229,18 @@ class MainWindow(QMainWindow):
 
             for i, act in enumerate(run.acts):
                 for j, floor in enumerate(act.floors):
-                    floor_type = floor.type.replace(" ", "")
                     floorDisplayLabel = self.actFloorLabels[i][j]
 
-                    if floor_type == "Ancient":
-                        ancient_name = floor.subtype.replace(" ", "")
-                        self.display_item(f"assets/wiki.gg/run_history_icons/ancients/StS2_Icon{ancient_name}", floorDisplayLabel)
-                    elif floor_type == "Boss":
-                        boss_name = floor.subtype.replace(" ", "")
-                        self.display_item(f"assets/wiki.gg/run_history_icons/bosses/StS2_Icon_{boss_name}Boss", floorDisplayLabel)
-                    else:
-                        self.display_item(f"assets/wiki.gg/map_icons/StS2_Map-{floor_type}", floorDisplayLabel)
+                    self.display_map_icon(floor.type, floor.subtype, floorDisplayLabel)
         else:
             history_str = f"Could not find run file {run_file}"
 
         self.ui.outputConsoleTextEdit.setPlainText(history_str)
 
-    def display_item(self, file: str, target: QLabel, fallback_str: str = ""):
+    def display_item(self, file: str, target: QLabel, hover_text: str = "", fallback_str: str = ""):
+        target.clear()
         pixmap = QPixmap(file)
+
         if not pixmap.isNull():
             scaled_pixmap = pixmap.scaled(
                 target.size(),
@@ -254,8 +248,8 @@ class MainWindow(QMainWindow):
                 Qt.SmoothTransformation,
             )
             target.setPixmap(scaled_pixmap)
+            target.setToolTip(hover_text)
         else:
-            target.clear()
             if fallback_str:
                 target.setWordWrap(True)
                 target.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -269,13 +263,13 @@ class MainWindow(QMainWindow):
         else:
             asset_file = f"{self.art_assets_directory}/characters/{character_name}"
 
-        self. display_item(asset_file, self.ui.characterDisplayLabel)
+        self. display_item(asset_file, self.ui.characterDisplayLabel, character)
 
     def display_selected_relic(self, relic: str):
         relic_name = relic.replace(" ", "_").lower()
         asset_file = f"{self.art_assets_directory}/relics/{relic_name}"
 
-        self.display_item(asset_file, self.ui.relicDisplayLabel)
+        self.display_item(asset_file, self.ui.relicDisplayLabel, relic)
 
     def display_selected_card(self, card_display_name: str, run: utils.sts2_data.STS2Run,
                               minimized_deck_map: dict[str, utils.sts2_data.STS2Card]):
@@ -305,8 +299,26 @@ class MainWindow(QMainWindow):
                 asset_file = f"{asset_dir}/{card_file_name}_plus6"
 
         # Display the card
-        self.display_item(asset_file, self.ui.cardDisplayLabel, "This card may have been removed from the game.")
+        self.display_item(asset_file, self.ui.cardDisplayLabel, card_display_name, "This card may have been removed from the game.")
 
+    def display_map_icon(self, floor_type: str, floor_subtype: str, label: QLabel):
+        display_name = f"{floor_type} ({floor_subtype})" if floor_subtype else f"{floor_type}"
+        floor_type = floor_type.replace(" ", "")
+
+        if floor_type == "Ancient":
+            ancient_name = floor_subtype.replace(" ", "")
+            icon_file = f"assets/wiki.gg/run_history_icons/ancients/StS2_Icon{ancient_name}"
+        elif floor_type == "Boss":
+            boss_name = floor_subtype.replace(" ", "")
+            icon_file = f"assets/wiki.gg/run_history_icons/bosses/StS2_Icon_{boss_name}Boss"
+        else:
+            icon_file = f"assets/wiki.gg/map_icons/StS2_Map-{floor_type}"
+
+            # For ? rooms, ignore the "Unknown" string
+            if floor_type == "Unknown":
+                display_name = f"{floor_subtype}"
+
+        self.display_item(icon_file, label, display_name)
 
 def debug_print(str=""):
     if debug_mode:
