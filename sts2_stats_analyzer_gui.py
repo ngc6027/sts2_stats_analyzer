@@ -2,7 +2,6 @@ import sys
 import ctypes
 import getpass
 from pathlib import Path
-import re
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QFileDialog, QLabel
 from PySide6.QtGui import QPixmap
@@ -180,15 +179,15 @@ class MainWindow(QMainWindow):
         self.display_selected_relic(relic)
 
     def on_deck_selection_change(self):
-        card = self.ui.deckComboBox.currentText()
-        character = self.ui.characterSelectComboBox.currentText()
-        self.display_selected_card(card, character)
+        card_display_name = self.ui.deckComboBox.currentText()
+        self.display_selected_card(card_display_name, self.active_run, self.minimized_deck_map)
 
     def display_run_history(self):
         run_file = self.ui.runSelectComboBox.currentText()
         run = next((run for run in self.all_runs if run.file == run_file), None)
 
         if run:
+            self.active_run = run
             history_str = utils.sts2_data.show_run_history(run)
 
             # Populate the relic box with relic names
@@ -197,21 +196,25 @@ class MainWindow(QMainWindow):
 
             # Reduce the deck to the minimum amount of strings to represent it
             minimized_deck = utils.sts2_data.deduplicate_deck(run.deck)
-            minimized_deck_strs = []
+            self.minimized_deck_map: dict[str, utils.sts2_data.STS2Card] = {}
 
             # Keep upgrade levels in the strings in order to keep that information in the box's text
             # for later card display
             for card in minimized_deck:
+                # Formulate display string
                 if card.upgrade_level == 0:
-                    minimized_deck_strs.append(card.name)
+                    display_str = card.name
                 elif card.upgrade_level == 1:
-                    minimized_deck_strs.append(f"{card.name}+")
+                    display_str = f"{card.name}+"
                 else:
-                    minimized_deck_strs.append(f"{card.name} (level {card.upgrade_level})")
+                    display_str = f"{card.name} (level {card.upgrade_level})"
+
+                # Correlate display string to underlying STS2Card
+                self.minimized_deck_map[display_str] = card
 
             # Populate the deck box with card names
             self.ui.deckComboBox.clear()
-            self.ui.deckComboBox.addItems([name for name in minimized_deck_strs])
+            self.ui.deckComboBox.addItems([name for name in self.minimized_deck_map])
 
             # Set the character and ascension in their respective boxes; display character art
             self.ui.characterSelectComboBox.setCurrentText(run.character)
@@ -273,41 +276,33 @@ class MainWindow(QMainWindow):
 
         self.display_item(asset_file, self.ui.relicDisplayLabel)
 
-    def display_selected_card(self, card: str, character: str):
-        card_name = card
-        card_upgrade = 0
+    def display_selected_card(self, card_display_name: str, run: utils.sts2_data.STS2Run,
+                              minimized_deck_map: dict[str, utils.sts2_data.STS2Card]):
+        character = run.character
+        card = minimized_deck_map[card_display_name]
+        card_file_name = card.name.replace(" ", "_").lower()
 
-        # Determine if the card was upgraded, figure out how many times
-        multiple_upgrades = re.search("\([^()]*\)$", card_name)
-        if card_name.endswith("+"):
-            card_upgrade = 1
-            card_name = card_name[:-1]
-        elif multiple_upgrades:
-            multiple_upgrade_str = multiple_upgrades.group()
-            multiple_upgrades = re.search("\\d+", multiple_upgrade_str)
-            card_upgrade = int(multiple_upgrades.group())
-            card_name = card_name.replace(multiple_upgrade_str, "").rstrip()
 
+        # Handle special cases where the card name doesn't directly correspond to the file name
         # Add character name to card if it's a basic "strike" or "defend" card
-        card_name = card_name.replace(" ", "_").lower()
-        if card_name in ["strike", "defend"]:
-            card_name += f"_{character.lower()}"
-
-        # BUG: There's a bug with Mad Science. Considering this card has many variations,
-        # we may need additional information to determine which version we need.
-        # Example run: 1772931236.run
+        if card_file_name in ["strike", "defend"]:
+            card_file_name += f"_{character.lower()}"
+        # Handle "Mad Science", a card crafted during a run with many variants
+        elif card_file_name in ["mad_science"]:
+            for special_property in card.special_properties:
+                card_file_name += f"_{special_property}"
 
         # Find the right card art asset depending on the upgrade value
         asset_dir = f"{self.art_assets_directory}/cards"
-        if card_upgrade == 0:
-            asset_file = f"{asset_dir}/{card_name}"
-        elif card_upgrade == 1:
-            asset_file = f"{asset_dir}/{card_name}_plus"
+        if card.upgrade_level == 0:
+            asset_file = f"{asset_dir}/{card_file_name}"
+        elif card.upgrade_level == 1:
+            asset_file = f"{asset_dir}/{card_file_name}_plus"
         else:
-            if card_upgrade < 6:
-                asset_file = f"{asset_dir}/{card_name}_plus{card_upgrade}"
+            if card.upgrade_level < 6:
+                asset_file = f"{asset_dir}/{card_file_name}_plus{card.upgrade_level}"
             else:
-                asset_file = f"{asset_dir}/{card_name}_plus6"
+                asset_file = f"{asset_dir}/{card_file_name}_plus6"
 
         # Display the card
         self.display_item(asset_file, self.ui.cardDisplayLabel, "This card may have been removed from the game.")
