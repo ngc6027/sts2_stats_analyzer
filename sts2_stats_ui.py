@@ -86,7 +86,7 @@ class Ui_MainWindow(object):
         self.queryLayout.setColumnStretch(1, 1)
         self.characterDisplayLabel = QLabel(self.centralwidget)
         self.characterDisplayLabel.setObjectName(u"characterDisplayLabel")
-        self.characterDisplayLabel.setGeometry(QRect(220, 20, 151, 251))
+        self.characterDisplayLabel.setGeometry(QRect(80, 210, 261, 321))
         self.runHistoryWidget = QWidget(self.centralwidget)
         self.runHistoryWidget.setObjectName(u"runHistoryWidget")
         self.runHistoryWidget.setGeometry(QRect(390, 220, 411, 351))
