@@ -22,6 +22,8 @@ class MainWindow(QMainWindow):
         else:
             self.art_assets_directory = default_art_assets_directory
 
+        self.last_query = ""
+
         # Initialize the UI
         super().__init__()
         self.ui = Ui_MainWindow()
@@ -54,7 +56,7 @@ class MainWindow(QMainWindow):
 
         # Set up the runs box
         self.ui.runSelectComboBox.setEnabled(False)
-        self.ui.runSelectComboBox.currentIndexChanged.connect(self.on_any_query_changed)
+        self.ui.runSelectComboBox.currentIndexChanged.connect(self.display_run_history)
         self.ui.runSelectComboBox.setEditable(True)
 
         # Set up the run history combo/display boxes
@@ -118,28 +120,38 @@ class MainWindow(QMainWindow):
 
         # Collect list of run files
         self.all_runs = utils.sts2_data.load_runs(directory)
+        self.populate_run_options(self.all_runs)
+
+    def populate_run_options(self, runs: list[utils.sts2_data.STS2Run], reload: bool = False):
         with QSignalBlocker(self.ui.runSelectComboBox):
             self.ui.runSelectComboBox.clear()
-            self.ui.runSelectComboBox.addItems([run.file for run in self.all_runs])
-        self.ui.runSelectComboBox.currentIndexChanged.emit(self.ui.runSelectComboBox.currentIndex())
+            self.ui.runSelectComboBox.addItems([run.file for run in runs])
+
+        if reload:
+            self.ui.runSelectComboBox.currentIndexChanged.emit(self.ui.runSelectComboBox.currentIndex())
 
     def configure_ui_for_query(self, query):
+        if query != self.last_query:
+            if query == "Run History":
+                # Show/Hide UI elements for "Run History" query
+                self.ui.runSelectComboBox.setEnabled(True)
+                self.ui.runHistoryWidget.show()
+                self.ui.runHistoryFloorWidget.show()
+            else:
+                # Show/hide UI elements for other queries
+                self.ui.runSelectComboBox.setEnabled(False)
+                self.ui.runHistoryWidget.hide()
+                self.ui.runHistoryFloorWidget.hide()
+
         if query == "Run History":
-            # Show/Hide UI elements for "Run History" query
-            self.ui.runSelectComboBox.setEnabled(True)
-            self.ui.characterSelectComboBox.setEnabled(False)
-            self.ui.ascensionSelectComboBox.setEnabled(False)
+            # Filter down run options based on other selection criteria
+            character = self.ui.characterSelectComboBox.currentText()
+            ascension = self.ui.ascensionSelectComboBox.currentText()
 
-            self.ui.runHistoryWidget.show()
-            self.ui.runHistoryFloorWidget.show()
-        else:
-            # Show/hide UI elements for other queries
-            self.ui.runSelectComboBox.setEnabled(False)
-            self.ui.characterSelectComboBox.setEnabled(True)
-            self.ui.ascensionSelectComboBox.setEnabled(True)
+            filtered_runs = utils.sts2_data.filter_runs(self.all_runs, character, ascension)
+            self.populate_run_options(filtered_runs)
 
-            self.ui.runHistoryWidget.hide()
-            self.ui.runHistoryFloorWidget.hide()
+        self.last_query = query
 
     def on_any_query_changed(self):
         character = self.ui.characterSelectComboBox.currentText()
@@ -218,9 +230,7 @@ class MainWindow(QMainWindow):
             self.ui.deckComboBox.currentIndexChanged.emit(self.ui.deckComboBox.currentIndex())
 
             # Set the character and ascension in their respective boxes; display character art
-            self.ui.characterSelectComboBox.setCurrentText(run.character)
             self.display_character(run.character)
-            self.ui.ascensionSelectComboBox.setCurrentText(str(run.ascension))
 
             # Display map icons for each floor
             for act in self.actFloorLabels:

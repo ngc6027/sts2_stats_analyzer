@@ -209,7 +209,9 @@ def show_run_history(run: STS2Run) -> str:
         history += "Abandoned"
     else:
         history += "Lost"
-    history += "\n\n"
+    history += "\n"
+
+    history += f"Ascension {run.ascension}\n\n"
 
     # Compile floor information
     for i, act in enumerate(run.acts):
@@ -243,14 +245,20 @@ def show_run_history(run: STS2Run) -> str:
     return history
 
 
-def data_query(runs: list[STS2Run], query: str, character: str, ascension: int | str):
+def filter_runs(runs: list[STS2Run], character: str = "All", ascension: int | str = "All") -> list[STS2Run]:
     characters = [character] if character != "All" else STS2Characters
     ascensions = [int(ascension)] if ascension != "All" else STS2Ascensions
 
+    filtered_runs = [run for run in runs if run.character in characters and run.ascension in ascensions]
+
+    return filtered_runs
+
+
+def data_query(runs: list[STS2Run], query: str, character: str, ascension: int | str):
     response = {}
 
     if query == "Win Rate":
-        runs_to_analyze = [run for run in runs if run.character in characters and run.ascension in ascensions]
+        runs_to_analyze = filter_runs(runs, character, ascension)
 
         num_runs = len(runs_to_analyze)
         wins = sum(run.win for run in runs_to_analyze)
@@ -263,15 +271,18 @@ def data_query(runs: list[STS2Run], query: str, character: str, ascension: int |
     elif query == "Pick Rate":
         # If character isn't "All", we're looking for the pick rate of a character
         if character != "All":
-            runs_to_analyze = [run for run in runs if run.ascension in ascensions]
+            runs_at_ascension = filter_runs(runs, ascension=ascension)
+            picks_at_ascension = filter_runs(runs_at_ascension, character)
 
-            num_runs = len(runs_to_analyze)
-            picks = sum(1 for run in runs_to_analyze if run.character in characters)
+            num_runs = len(runs_at_ascension)
+            picks = len(picks_at_ascension)
             pick_rate = picks / num_runs
         # If character is "All", we're looking for the pick rate of an ascension
         else:
+            runs_at_ascension = filter_runs(runs, ascension=ascension)
+
             num_runs = len(runs)
-            picks = sum(1 for run in runs if run.ascension in ascensions)
+            picks = len(runs_at_ascension)
             pick_rate = picks / num_runs
 
         # Form response

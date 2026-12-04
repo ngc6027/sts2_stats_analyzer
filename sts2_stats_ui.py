@@ -37,53 +37,6 @@ class Ui_MainWindow(object):
         self.outputConsoleTextEdit = QPlainTextEdit(self.centralwidget)
         self.outputConsoleTextEdit.setObjectName(u"outputConsoleTextEdit")
         self.outputConsoleTextEdit.setGeometry(QRect(380, 10, 256, 192))
-        self.gridLayoutWidget = QWidget(self.centralwidget)
-        self.gridLayoutWidget.setObjectName(u"gridLayoutWidget")
-        self.gridLayoutWidget.setGeometry(QRect(10, 10, 191, 121))
-        self.queryLayout = QGridLayout(self.gridLayoutWidget)
-        self.queryLayout.setObjectName(u"queryLayout")
-        self.queryLayout.setContentsMargins(0, 0, 0, 0)
-        self.characterSelectComboBox = QComboBox(self.gridLayoutWidget)
-        self.characterSelectComboBox.setObjectName(u"characterSelectComboBox")
-
-        self.queryLayout.addWidget(self.characterSelectComboBox, 0, 1, 1, 1)
-
-        self.ascensionSelectComboBox = QComboBox(self.gridLayoutWidget)
-        self.ascensionSelectComboBox.setObjectName(u"ascensionSelectComboBox")
-
-        self.queryLayout.addWidget(self.ascensionSelectComboBox, 1, 1, 1, 1)
-
-        self.ascensionSelectLabel = QLabel(self.gridLayoutWidget)
-        self.ascensionSelectLabel.setObjectName(u"ascensionSelectLabel")
-
-        self.queryLayout.addWidget(self.ascensionSelectLabel, 1, 0, 1, 1)
-
-        self.queryLabel = QLabel(self.gridLayoutWidget)
-        self.queryLabel.setObjectName(u"queryLabel")
-
-        self.queryLayout.addWidget(self.queryLabel, 2, 0, 1, 1)
-
-        self.characterSelectLabel = QLabel(self.gridLayoutWidget)
-        self.characterSelectLabel.setObjectName(u"characterSelectLabel")
-
-        self.queryLayout.addWidget(self.characterSelectLabel, 0, 0, 1, 1)
-
-        self.queryComboBox = QComboBox(self.gridLayoutWidget)
-        self.queryComboBox.setObjectName(u"queryComboBox")
-
-        self.queryLayout.addWidget(self.queryComboBox, 2, 1, 1, 1)
-
-        self.runSelectLabel = QLabel(self.gridLayoutWidget)
-        self.runSelectLabel.setObjectName(u"runSelectLabel")
-
-        self.queryLayout.addWidget(self.runSelectLabel, 3, 0, 1, 1)
-
-        self.runSelectComboBox = QComboBox(self.gridLayoutWidget)
-        self.runSelectComboBox.setObjectName(u"runSelectComboBox")
-
-        self.queryLayout.addWidget(self.runSelectComboBox, 3, 1, 1, 1)
-
-        self.queryLayout.setColumnStretch(1, 1)
         self.characterDisplayLabel = QLabel(self.centralwidget)
         self.characterDisplayLabel.setObjectName(u"characterDisplayLabel")
         self.characterDisplayLabel.setGeometry(QRect(80, 210, 261, 321))
@@ -388,6 +341,53 @@ class Ui_MainWindow(object):
 
         self.runHistoryFloorLayout.addWidget(self.floor51Label, 2, 15, 1, 1)
 
+        self.widget = QWidget(self.centralwidget)
+        self.widget.setObjectName(u"widget")
+        self.widget.setGeometry(QRect(11, 14, 171, 100))
+        self.queryLayout = QGridLayout(self.widget)
+        self.queryLayout.setObjectName(u"queryLayout")
+        self.queryLayout.setContentsMargins(0, 0, 0, 0)
+        self.queryLabel = QLabel(self.widget)
+        self.queryLabel.setObjectName(u"queryLabel")
+
+        self.queryLayout.addWidget(self.queryLabel, 0, 0, 1, 1)
+
+        self.queryComboBox = QComboBox(self.widget)
+        self.queryComboBox.setObjectName(u"queryComboBox")
+
+        self.queryLayout.addWidget(self.queryComboBox, 0, 1, 1, 1)
+
+        self.characterSelectLabel = QLabel(self.widget)
+        self.characterSelectLabel.setObjectName(u"characterSelectLabel")
+
+        self.queryLayout.addWidget(self.characterSelectLabel, 1, 0, 1, 1)
+
+        self.characterSelectComboBox = QComboBox(self.widget)
+        self.characterSelectComboBox.setObjectName(u"characterSelectComboBox")
+
+        self.queryLayout.addWidget(self.characterSelectComboBox, 1, 1, 1, 1)
+
+        self.ascensionSelectLabel = QLabel(self.widget)
+        self.ascensionSelectLabel.setObjectName(u"ascensionSelectLabel")
+
+        self.queryLayout.addWidget(self.ascensionSelectLabel, 2, 0, 1, 1)
+
+        self.ascensionSelectComboBox = QComboBox(self.widget)
+        self.ascensionSelectComboBox.setObjectName(u"ascensionSelectComboBox")
+
+        self.queryLayout.addWidget(self.ascensionSelectComboBox, 2, 1, 1, 1)
+
+        self.runSelectLabel = QLabel(self.widget)
+        self.runSelectLabel.setObjectName(u"runSelectLabel")
+
+        self.queryLayout.addWidget(self.runSelectLabel, 3, 0, 1, 1)
+
+        self.runSelectComboBox = QComboBox(self.widget)
+        self.runSelectComboBox.setObjectName(u"runSelectComboBox")
+
+        self.queryLayout.addWidget(self.runSelectComboBox, 3, 1, 1, 1)
+
+        self.queryLayout.setColumnStretch(1, 1)
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
@@ -409,10 +409,6 @@ class Ui_MainWindow(object):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Slay the Spire 2 Stats Analyzer", None))
         self.actionLoadRunDirectory.setText(QCoreApplication.translate("MainWindow", u"Load Run Directory", None))
         self.actionSetArtAssetsDirectory.setText(QCoreApplication.translate("MainWindow", u"Set Art Assets Directory", None))
-        self.ascensionSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Ascension", None))
-        self.queryLabel.setText(QCoreApplication.translate("MainWindow", u"Query", None))
-        self.characterSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Character", None))
-        self.runSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Run", None))
         self.characterDisplayLabel.setText("")
         self.deckLabel.setText(QCoreApplication.translate("MainWindow", u"Deck", None))
         self.relicsLabel.setText(QCoreApplication.translate("MainWindow", u"Relics", None))
@@ -469,6 +465,10 @@ class Ui_MainWindow(object):
         self.floor6Label.setText("")
         self.floor14Label.setText("")
         self.floor51Label.setText("")
+        self.queryLabel.setText(QCoreApplication.translate("MainWindow", u"Query", None))
+        self.characterSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Character", None))
+        self.ascensionSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Ascension", None))
+        self.runSelectLabel.setText(QCoreApplication.translate("MainWindow", u"Run", None))
         self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
     # retranslateUi
 

@@ -28,58 +28,6 @@
      </rect>
     </property>
    </widget>
-   <widget class="QWidget" name="gridLayoutWidget">
-    <property name="geometry">
-     <rect>
-      <x>10</x>
-      <y>10</y>
-      <width>191</width>
-      <height>121</height>
-     </rect>
-    </property>
-    <layout class="QGridLayout" name="queryLayout" columnstretch="0,1">
-     <item row="0" column="1">
-      <widget class="QComboBox" name="characterSelectComboBox"/>
-     </item>
-     <item row="1" column="1">
-      <widget class="QComboBox" name="ascensionSelectComboBox"/>
-     </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="ascensionSelectLabel">
-       <property name="text">
-        <string>Ascension</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="queryLabel">
-       <property name="text">
-        <string>Query</string>
-       </property>
-      </widget>
-     </item>
-     <item row="0" column="0">
-      <widget class="QLabel" name="characterSelectLabel">
-       <property name="text">
-        <string>Character</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QComboBox" name="queryComboBox"/>
-     </item>
-     <item row="3" column="0">
-      <widget class="QLabel" name="runSelectLabel">
-       <property name="text">
-        <string>Run</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="1">
-      <widget class="QComboBox" name="runSelectComboBox"/>
-     </item>
-    </layout>
-   </widget>
    <widget class="QLabel" name="characterDisplayLabel">
     <property name="geometry">
      <rect>
@@ -542,6 +490,58 @@
       </item>
      </layout>
     </widget>
+   </widget>
+   <widget class="QWidget" name="">
+    <property name="geometry">
+     <rect>
+      <x>11</x>
+      <y>14</y>
+      <width>171</width>
+      <height>100</height>
+     </rect>
+    </property>
+    <layout class="QGridLayout" name="queryLayout" columnstretch="0,1">
+     <item row="0" column="0">
+      <widget class="QLabel" name="queryLabel">
+       <property name="text">
+        <string>Query</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QComboBox" name="queryComboBox"/>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="characterSelectLabel">
+       <property name="text">
+        <string>Character</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QComboBox" name="characterSelectComboBox"/>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="ascensionSelectLabel">
+       <property name="text">
+        <string>Ascension</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QComboBox" name="ascensionSelectComboBox"/>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="runSelectLabel">
+       <property name="text">
+        <string>Run</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QComboBox" name="runSelectComboBox"/>
+     </item>
+    </layout>
    </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">
