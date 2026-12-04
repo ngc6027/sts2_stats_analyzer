@@ -34,6 +34,12 @@ class MainWindow(QMainWindow):
         self.ui.actionSetArtAssetsDirectory.triggered.connect(self.select_art_assets_directory)
 
         # # Populate the UI elements
+        # Populate the query options
+        query_select_options = ["Win Rate", "Pick Rate", "Run History"]
+        self.ui.queryComboBox.clear()
+        self.ui.queryComboBox.addItems(query_select_options)
+        self.ui.queryComboBox.currentIndexChanged.connect(self.on_any_query_changed)
+
         # Populate the character select options
         character_select_options = ["All"] + utils.sts2_data.STS2Characters
         self.ui.characterSelectComboBox.clear()
@@ -48,11 +54,11 @@ class MainWindow(QMainWindow):
         self.ui.ascensionSelectComboBox.currentIndexChanged.connect(self.on_any_query_changed)
         self.ui.ascensionSelectComboBox.setEditable(True)
 
-        # Populate the query options
-        query_select_options = ["Win Rate", "Pick Rate", "Run History"]
-        self.ui.queryComboBox.clear()
-        self.ui.queryComboBox.addItems(query_select_options)
-        self.ui.queryComboBox.currentIndexChanged.connect(self.on_any_query_changed)
+        # Populate the run endings options
+        run_ending_options = ["All", "Won", "Lost", "Abandoned"]
+        self.ui.runEndingComboBox.clear()
+        self.ui.runEndingComboBox.addItems(run_ending_options)
+        self.ui.runEndingComboBox.currentIndexChanged.connect(self.on_any_query_changed)
 
         # Set up the runs box
         self.ui.runSelectComboBox.setEnabled(False)
@@ -147,8 +153,9 @@ class MainWindow(QMainWindow):
             # Filter down run options based on other selection criteria
             character = self.ui.characterSelectComboBox.currentText()
             ascension = self.ui.ascensionSelectComboBox.currentText()
+            ending = self.ui.runEndingComboBox.currentText()
 
-            filtered_runs = utils.sts2_data.filter_runs(self.all_runs, character, ascension)
+            filtered_runs = utils.sts2_data.filter_runs(self.all_runs, character, ascension, ending)
             self.populate_run_options(filtered_runs)
 
         self.last_query = query
@@ -195,13 +202,27 @@ class MainWindow(QMainWindow):
         run_file = self.ui.runSelectComboBox.currentText()
         run = next((run for run in self.all_runs if run.file == run_file), None)
 
+        # Clear previous run's display elements
+        with QSignalBlocker(self.ui.relicsComboBox):
+            self.ui.relicsComboBox.clear()
+
+        with QSignalBlocker(self.ui.deckComboBox):
+            self.ui.deckComboBox.clear()
+
+            for act in self.actFloorLabels:
+                for floorLabel in act:
+                    floorLabel.clear()
+
+        self.ui.cardDisplayLabel.clear()
+        self.ui.relicDisplayLabel.clear()
+
+        # Only if the selected run was found, populate its display elements
         if run:
             self.active_run = run
             history_str = utils.sts2_data.show_run_history(run)
 
             # Populate the relic box with relic names
             with QSignalBlocker(self.ui.relicsComboBox):
-                self.ui.relicsComboBox.clear()
                 self.ui.relicsComboBox.addItems([relic.name for relic in run.relics])
             self.ui.relicsComboBox.currentIndexChanged.emit(self.ui.relicsComboBox.currentIndex())
 
@@ -225,7 +246,6 @@ class MainWindow(QMainWindow):
 
             # Populate the deck box with card names
             with QSignalBlocker(self.ui.deckComboBox):
-                self.ui.deckComboBox.clear()
                 self.ui.deckComboBox.addItems([name for name in self.minimized_deck_map])
             self.ui.deckComboBox.currentIndexChanged.emit(self.ui.deckComboBox.currentIndex())
 
@@ -233,10 +253,6 @@ class MainWindow(QMainWindow):
             self.display_character(run.character)
 
             # Display map icons for each floor
-            for act in self.actFloorLabels:
-                for floorLabel in act:
-                    floorLabel.clear()
-
             for i, act in enumerate(run.acts):
                 for j, floor in enumerate(act.floors):
                     floorDisplayLabel = self.actFloorLabels[i][j]

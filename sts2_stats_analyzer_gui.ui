@@ -497,19 +497,19 @@
       <x>11</x>
       <y>14</y>
       <width>171</width>
-      <height>100</height>
+      <height>126</height>
      </rect>
     </property>
     <layout class="QGridLayout" name="queryLayout" columnstretch="0,1">
+     <item row="0" column="1">
+      <widget class="QComboBox" name="queryComboBox"/>
+     </item>
      <item row="0" column="0">
       <widget class="QLabel" name="queryLabel">
        <property name="text">
         <string>Query</string>
        </property>
       </widget>
-     </item>
-     <item row="0" column="1">
-      <widget class="QComboBox" name="queryComboBox"/>
      </item>
      <item row="1" column="0">
       <widget class="QLabel" name="characterSelectLabel">
@@ -528,18 +528,28 @@
        </property>
       </widget>
      </item>
-     <item row="2" column="1">
-      <widget class="QComboBox" name="ascensionSelectComboBox"/>
-     </item>
-     <item row="3" column="0">
+     <item row="4" column="0">
       <widget class="QLabel" name="runSelectLabel">
        <property name="text">
         <string>Run</string>
        </property>
       </widget>
      </item>
-     <item row="3" column="1">
+     <item row="4" column="1">
       <widget class="QComboBox" name="runSelectComboBox"/>
+     </item>
+     <item row="2" column="1">
+      <widget class="QComboBox" name="ascensionSelectComboBox"/>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="runEndingLabel">
+       <property name="text">
+        <string>Ending</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QComboBox" name="runEndingComboBox"/>
      </item>
     </layout>
    </widget>

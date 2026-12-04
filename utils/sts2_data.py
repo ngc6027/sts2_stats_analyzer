@@ -245,11 +245,19 @@ def show_run_history(run: STS2Run) -> str:
     return history
 
 
-def filter_runs(runs: list[STS2Run], character: str = "All", ascension: int | str = "All") -> list[STS2Run]:
+def filter_runs(runs: list[STS2Run], character: str = "All", ascension: int | str = "All",
+                ending: str = "All") -> list[STS2Run]:
     characters = [character] if character != "All" else STS2Characters
     ascensions = [int(ascension)] if ascension != "All" else STS2Ascensions
 
     filtered_runs = [run for run in runs if run.character in characters and run.ascension in ascensions]
+
+    if ending == "Won":
+        filtered_runs = [run for run in filtered_runs if run.win]
+    elif ending == "Lost":
+        filtered_runs = [run for run in filtered_runs if not run.win and not run.abandoned]
+    elif ending == "Abandoned":
+        filtered_runs = [run for run in filtered_runs if run.abandoned]
 
     return filtered_runs
 
